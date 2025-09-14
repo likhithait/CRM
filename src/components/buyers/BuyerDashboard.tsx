@@ -1,3 +1,4 @@
+// src/components/buyers/BuyerDashboard.tsx
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -5,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Filter, Edit, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Edit, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BuyerLead, BuyerFilters, City, PropertyType, Status, Timeline } from '@/types/buyer';
 
 interface BuyerDashboardProps {
@@ -30,18 +31,18 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
       // Search filter
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
-        const matchesSearch = 
+        const matchesSearch =
           buyer.fullName.toLowerCase().includes(query) ||
           buyer.phone.includes(query) ||
           (buyer.email && buyer.email.toLowerCase().includes(query));
         if (!matchesSearch) return false;
       }
 
-      // Other filters
-      if (filters.city && buyer.city !== filters.city) return false;
-      if (filters.propertyType && buyer.propertyType !== filters.propertyType) return false;
-      if (filters.status && buyer.status !== filters.status) return false;
-      if (filters.timeline && buyer.timeline !== filters.timeline) return false;
+      // Filters (ignore "all")
+      if (filters.city && filters.city !== "all" && buyer.city !== filters.city) return false;
+      if (filters.propertyType && filters.propertyType !== "all" && buyer.propertyType !== filters.propertyType) return false;
+      if (filters.status && filters.status !== "all" && buyer.status !== filters.status) return false;
+      if (filters.timeline && filters.timeline !== "all" && buyer.timeline !== filters.timeline) return false;
 
       return true;
     });
@@ -73,7 +74,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
       if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
       return `₹${amount.toLocaleString()}`;
     };
-    
+
     if (min && max) return `${formatAmount(min)} - ${formatAmount(max)}`;
     if (min) return `₹${formatAmount(min)}+`;
     if (max) return `Up to ${formatAmount(max)}`;
@@ -94,7 +95,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
     setCurrentPage(1);
   };
 
-  const activeFiltersCount = Object.values(filters).filter(Boolean).length + (searchQuery ? 1 : 0);
+  const activeFiltersCount = Object.values(filters).filter(v => v && v !== "all").length + (searchQuery ? 1 : 0);
 
   return (
     <div className="space-y-6">
@@ -110,7 +111,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
@@ -121,7 +122,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
@@ -132,7 +133,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
@@ -159,7 +160,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
                 </Badge>
               )}
             </CardTitle>
-            
+
             {activeFiltersCount > 0 && (
               <Button variant="outline" size="sm" onClick={clearFilters}>
                 Clear Filters
@@ -167,7 +168,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             )}
           </div>
         </CardHeader>
-        
+
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-6">
             {/* Search */}
@@ -182,12 +183,17 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </div>
 
             {/* City Filter */}
-            <Select value={filters.city || ''} onValueChange={(value: City) => setFilters({ ...filters, city: value || undefined })}>
+            <Select
+              value={filters.city || "all"}
+              onValueChange={(value: City | "all") =>
+                setFilters({ ...filters, city: value === "all" ? undefined : value })
+              }
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All Cities" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Cities</SelectItem>
+                <SelectItem value="all">All Cities</SelectItem>
                 {cities.map(city => (
                   <SelectItem key={city} value={city}>{city}</SelectItem>
                 ))}
@@ -195,12 +201,17 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </Select>
 
             {/* Property Type Filter */}
-            <Select value={filters.propertyType || ''} onValueChange={(value: PropertyType) => setFilters({ ...filters, propertyType: value || undefined })}>
+            <Select
+              value={filters.propertyType || "all"}
+              onValueChange={(value: PropertyType | "all") =>
+                setFilters({ ...filters, propertyType: value === "all" ? undefined : value })
+              }
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All Properties" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Properties</SelectItem>
+                <SelectItem value="all">All Properties</SelectItem>
                 {propertyTypes.map(type => (
                   <SelectItem key={type} value={type}>{type}</SelectItem>
                 ))}
@@ -208,12 +219,17 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </Select>
 
             {/* Status Filter */}
-            <Select value={filters.status || ''} onValueChange={(value: Status) => setFilters({ ...filters, status: value || undefined })}>
+            <Select
+              value={filters.status || "all"}
+              onValueChange={(value: Status | "all") =>
+                setFilters({ ...filters, status: value === "all" ? undefined : value })
+              }
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All Statuses" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Statuses</SelectItem>
+                <SelectItem value="all">All Statuses</SelectItem>
                 {statuses.map(status => (
                   <SelectItem key={status} value={status}>{status}</SelectItem>
                 ))}
@@ -221,12 +237,17 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
             </Select>
 
             {/* Timeline Filter */}
-            <Select value={filters.timeline || ''} onValueChange={(value: Timeline) => setFilters({ ...filters, timeline: value || undefined })}>
+            <Select
+              value={filters.timeline || "all"}
+              onValueChange={(value: Timeline | "all") =>
+                setFilters({ ...filters, timeline: value === "all" ? undefined : value })
+              }
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All Timelines" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Timelines</SelectItem>
+                <SelectItem value="all">All Timelines</SelectItem>
                 {timelines.map(timeline => (
                   <SelectItem key={timeline} value={timeline}>{timeline}</SelectItem>
                 ))}
@@ -313,7 +334,7 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
               <p className="text-sm text-muted-foreground">
                 Showing {(currentPage - 1) * pageSize + 1} to {Math.min(currentPage * pageSize, filteredBuyers.length)} of {filteredBuyers.length} results
               </p>
-              
+
               <div className="flex items-center space-x-2">
                 <Button
                   variant="outline"
@@ -323,11 +344,11 @@ export const BuyerDashboard = ({ buyers, onEditBuyer, onViewBuyer }: BuyerDashbo
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                
+
                 <span className="text-sm">
                   Page {currentPage} of {totalPages}
                 </span>
-                
+
                 <Button
                   variant="outline"
                   size="sm"
