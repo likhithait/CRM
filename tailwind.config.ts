@@ -47,6 +47,29 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
+        crm: {
+          primary: "hsl(var(--crm-primary))",
+          "primary-foreground": "hsl(var(--crm-primary-foreground))",  
+          secondary: "hsl(var(--crm-secondary))",
+          accent: "hsl(var(--crm-accent))",
+          "table-header": "hsl(var(--crm-table-header))",
+          "row-hover": "hsl(var(--crm-row-hover))",
+        },
+        status: {
+          new: "hsl(var(--status-new))",
+          qualified: "hsl(var(--status-qualified))",
+          contacted: "hsl(var(--status-contacted))",
+          converted: "hsl(var(--status-converted))",
+          dropped: "hsl(var(--status-dropped))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
